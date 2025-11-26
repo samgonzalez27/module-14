@@ -15,3 +15,5 @@ uvicorn.log
 uvicorn.out
 
 .env
+
+docs/
