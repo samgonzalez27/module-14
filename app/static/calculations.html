@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>My Calculations</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        h2 {
+            margin-top: 2rem;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 0.5rem;
+        }
+
+        .auth-status {
+            text-align: center;
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            background: #eafaf1;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .auth-status.logged-out {
+            background: #fef9e7;
+        }
+
+        .auth-required {
+            text-align: center;
+            padding: 2rem;
+            background: #fef9e7;
+            border: 1px solid #f39c12;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+
+        .auth-required a {
+            color: #3498db;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        input:invalid {
+            border-color: #e74c3c;
+        }
+
+        select {
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            background: #3498db;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.875rem;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 4px;
+        }
+
+        .message.error-box {
+            background: #fdecea;
+            border: 1px solid #e74c3c;
+        }
+
+        .message.success-box {
+            background: #eafaf1;
+            border: 1px solid #27ae60;
+        }
+
+        .calc-result {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 0.5rem;
+        }
+
+        /* Calculations List */
+        .calculations-list {
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th,
+        td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Edit Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        /* Navigation */
+        .nav-links {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        .nav-links a {
+            color: #3498db;
+            margin: 0 0.5rem;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 0.875rem;
+            padding: 0;
+            text-decoration: underline;
+            width: auto;
+            display: inline;
+        }
+
+        .logout-btn:hover {
+            background: none;
+            color: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>My Calculations</h1>
+
+    <div id="authStatus" class="auth-status logged-out">
+        Not logged in
+    </div>
+
+    <!-- Auth Required Message (shown when not logged in) -->
+    <div id="authRequired" class="auth-required" style="display: none;">
+        <h3>🔒 Authentication Required</h3>
+        <p>Please <a href="/static/login.html">login</a> or <a href="/static/register.html">register</a> to manage your
+            calculations.</p>
+    </div>
+
+    <!-- Main Content (shown when logged in) -->
+    <div id="mainContent" style="display: none;">
+
+        <!-- Add Calculation Form -->
+        <h2>➕ Add New Calculation</h2>
+        <form id="calculationForm" novalidate>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="operandA">First Number (a)</label>
+                    <input type="number" id="operandA" name="a" step="any" required placeholder="Enter first number" />
+                    <div class="error" id="operandAError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="operandB">Second Number (b)</label>
+                    <input type="number" id="operandB" name="b" step="any" required placeholder="Enter second number" />
+                    <div class="error" id="operandBError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="operationType">Operation</label>
+                    <select id="operationType" name="type" required>
+                        <option value="add">+ Add</option>
+                        <option value="subtract">− Subtract</option>
+                        <option value="multiply">× Multiply</option>
+                        <option value="divide">÷ Divide</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" id="addBtn" class="btn-success">Calculate & Save</button>
+
+            <div id="addResult" class="calc-result" style="display: none;"></div>
+            <div id="addMessage" class="message" style="display: none;"></div>
+        </form>
+
+        <!-- Calculations List -->
+        <h2>📋 My Saved Calculations</h2>
+        <div class="calculations-list">
+            <div id="emptyMessage" class="empty-state" style="display: none;">
+                No calculations yet. Add your first calculation above!
+            </div>
+
+            <table id="calculationsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>A</th>
+                        <th>Operation</th>
+                        <th>B</th>
+                        <th>Result</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="calculationsList">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal-overlay">
+        <div class="modal">
+            <h3>✏️ Edit Calculation</h3>
+            <form id="editForm" novalidate>
+                <input type="hidden" id="editCalcId" />
+
+                <div class="form-group">
+                    <label for="editOperandA">First Number (a)</label>
+                    <input type="number" id="editOperandA" name="a" step="any" required />
+                    <div class="error" id="editOperandAError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editOperandB">Second Number (b)</label>
+                    <input type="number" id="editOperandB" name="b" step="any" required />
+                    <div class="error" id="editOperandBError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editOperationType">Operation</label>
+                    <select id="editOperationType" name="type" required>
+                        <option value="add">+ Add</option>
+                        <option value="subtract">− Subtract</option>
+                        <option value="multiply">× Multiply</option>
+                        <option value="divide">÷ Divide</option>
+                    </select>
+                </div>
+
+                <div id="editMessage" class="message" style="display: none;"></div>
+
+                <div class="modal-actions">
+                    <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>
+                    <button type="submit" id="saveEditBtn" class="btn-success">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal">
+            <h3>🗑️ Delete Calculation</h3>
+            <p>Are you sure you want to delete this calculation?</p>
+            <p id="deleteCalcInfo"
+                style="font-family: monospace; background: #f8f9fa; padding: 0.5rem; border-radius: 4px;"></p>
+
+            <div class="modal-actions">
+                <button type="button" id="cancelDeleteBtn" class="btn-secondary">Cancel</button>
+                <button type="button" id="confirmDeleteBtn" class="btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="nav-links">
+        <a href="/">← Back to Calculator</a>
+        <span id="userLinks" style="display: none;">
+            | <button class="logout-btn" id="logoutBtn">Logout</button>
+        </span>
+    </div>
+
+    <script>
+        // ====================================================================
+        // Authentication State Management
+        // ====================================================================
+        const authStatus = document.getElementById('authStatus');
+        const authRequired = document.getElementById('authRequired');
+        const mainContent = document.getElementById('mainContent');
+        const userLinks = document.getElementById('userLinks');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        function getToken() {
+            return localStorage.getItem('access_token');
+        }
+
+        function getAuthHeaders() {
+            const token = getToken();
+            return token ? { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' } : {};
+        }
+
+        function updateAuthStatus() {
+            const token = getToken();
+            if (token) {
+                authStatus.textContent = '✓ Logged in';
+                authStatus.classList.remove('logged-out');
+                authRequired.style.display = 'none';
+                mainContent.style.display = 'block';
+                userLinks.style.display = 'inline';
+                loadCalculations();
+            } else {
+                authStatus.textContent = 'Not logged in';
+                authStatus.classList.add('logged-out');
+                authRequired.style.display = 'block';
+                mainContent.style.display = 'none';
+                userLinks.style.display = 'none';
+            }
+        }
+
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('token_type');
+            updateAuthStatus();
+        });
+
+        // ====================================================================
+        // Form Elements
+        // ====================================================================
+        const calculationForm = document.getElementById('calculationForm');
+        const operandA = document.getElementById('operandA');
+        const operandB = document.getElementById('operandB');
+        const operationType = document.getElementById('operationType');
+        const addBtn = document.getElementById('addBtn');
+        const addResult = document.getElementById('addResult');
+        const addMessage = document.getElementById('addMessage');
+        const operandAError = document.getElementById('operandAError');
+        const operandBError = document.getElementById('operandBError');
+
+        // List elements
+        const emptyMessage = document.getElementById('emptyMessage');
+        const calculationsTable = document.getElementById('calculationsTable');
+        const calculationsList = document.getElementById('calculationsList');
+
+        // Edit modal elements
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const editCalcId = document.getElementById('editCalcId');
+        const editOperandA = document.getElementById('editOperandA');
+        const editOperandB = document.getElementById('editOperandB');
+        const editOperationType = document.getElementById('editOperationType');
+        const editOperandAError = document.getElementById('editOperandAError');
+        const editOperandBError = document.getElementById('editOperandBError');
+        const editMessage = document.getElementById('editMessage');
+        const cancelEditBtn = document.getElementById('cancelEditBtn');
+        const saveEditBtn = document.getElementById('saveEditBtn');
+
+        // Delete modal elements
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteCalcInfo = document.getElementById('deleteCalcInfo');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        let deleteCalcId = null;
+
+        // ====================================================================
+        // Validation Functions
+        // ====================================================================
+        function clearErrors() {
+            operandAError.textContent = '';
+            operandBError.textContent = '';
+            addMessage.style.display = 'none';
+        }
+
+        function clearEditErrors() {
+            editOperandAError.textContent = '';
+            editOperandBError.textContent = '';
+            editMessage.style.display = 'none';
+        }
+
+        function validateOperand(value, errorElement, fieldName) {
+            if (value === '' || value === null || value === undefined) {
+                errorElement.textContent = `${fieldName} is required`;
+                return false;
+            }
+            const num = parseFloat(value);
+            if (isNaN(num)) {
+                errorElement.textContent = `${fieldName} must be a valid number`;
+                return false;
+            }
+            return true;
+        }
+
+        function validateDivisionByZero(bValue, opType, errorElement) {
+            if (opType === 'divide' && parseFloat(bValue) === 0) {
+                errorElement.textContent = 'Cannot divide by zero';
+                return false;
+            }
+            return true;
+        }
+
+        function validateForm(aInput, bInput, typeInput, aError, bError) {
+            let isValid = true;
+
+            // Clear previous errors
+            aError.textContent = '';
+            bError.textContent = '';
+
+            // Validate operand A
+            if (!validateOperand(aInput.value, aError, 'First number')) {
+                isValid = false;
+            }
+
+            // Validate operand B
+            if (!validateOperand(bInput.value, bError, 'Second number')) {
+                isValid = false;
+            }
+
+            // Validate division by zero
+            if (isValid && !validateDivisionByZero(bInput.value, typeInput.value, bError)) {
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function showMessage(element, text, isError) {
+            element.textContent = text;
+            element.className = 'message ' + (isError ? 'error-box' : 'success-box');
+            element.style.display = 'block';
+        }
+
+        // ====================================================================
+        // API Functions
+        // ====================================================================
+        async function loadCalculations() {
+            try {
+                const response = await fetch('/calculations', {
+                    headers: getAuthHeaders()
+                });
+
+                if (response.status === 401) {
+                    // Token expired or invalid
+                    localStorage.removeItem('access_token');
+                    updateAuthStatus();
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load calculations');
+                }
+
+                const calculations = await response.json();
+                renderCalculations(calculations);
+            } catch (error) {
+                console.error('Error loading calculations:', error);
+                showMessage(addMessage, 'Error loading calculations. Please try again.', true);
+            }
+        }
+
+        async function createCalculation(a, b, type) {
+            const response = await fetch('/calculations', {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ a: parseFloat(a), b: parseFloat(b), type })
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.detail || 'Failed to create calculation');
+            }
+
+            return response.json();
+        }
+
+        async function updateCalculation(id, a, b, type) {
+            const response = await fetch(`/calculations/${id}`, {
+                method: 'PUT',
+                headers: getAuthHeaders(),
+                body: JSON.stringify({ a: parseFloat(a), b: parseFloat(b), type })
+            });
+
+            if (!response.ok) {
+                const data = await response.json();
+                throw new Error(data.detail || 'Failed to update calculation');
+            }
+
+            return response.json();
+        }
+
+        async function deleteCalculation(id) {
+            const response = await fetch(`/calculations/${id}`, {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+
+            if (!response.ok && response.status !== 204) {
+                throw new Error('Failed to delete calculation');
+            }
+
+            return true;
+        }
+
+        // ====================================================================
+        // Rendering Functions
+        // ====================================================================
+        function getOpSymbol(type) {
+            const symbols = {
+                'add': '+',
+                'subtract': '−',
+                'multiply': '×',
+                'divide': '÷'
+            };
+            return symbols[type] || type;
+        }
+
+        function renderCalculations(calculations) {
+            calculationsList.innerHTML = '';
+
+            if (calculations.length === 0) {
+                emptyMessage.style.display = 'block';
+                calculationsTable.style.display = 'none';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+            calculationsTable.style.display = 'table';
+
+            calculations.forEach(calc => {
+                const row = document.createElement('tr');
+                row.dataset.id = calc.id;
+                row.innerHTML = `
+                    <td>${calc.id}</td>
+                    <td>${calc.a}</td>
+                    <td>${getOpSymbol(calc.type)}</td>
+                    <td>${calc.b}</td>
+                    <td><strong>${calc.result}</strong></td>
+                    <td class="actions">
+                        <button class="btn-small edit-btn" data-id="${calc.id}" data-a="${calc.a}" data-b="${calc.b}" data-type="${calc.type}">Edit</button>
+                        <button class="btn-small btn-danger delete-btn" data-id="${calc.id}" data-a="${calc.a}" data-b="${calc.b}" data-type="${calc.type}" data-result="${calc.result}">Delete</button>
+                    </td>
+                `;
+                calculationsList.appendChild(row);
+            });
+
+            // Attach event listeners to edit/delete buttons
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', openEditModal);
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', openDeleteModal);
+            });
+        }
+
+        // ====================================================================
+        // Add Form Handler
+        // ====================================================================
+        calculationForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearErrors();
+
+            if (!validateForm(operandA, operandB, operationType, operandAError, operandBError)) {
+                return;
+            }
+
+            addBtn.disabled = true;
+            addBtn.textContent = 'Calculating...';
+
+            try {
+                const result = await createCalculation(
+                    operandA.value,
+                    operandB.value,
+                    operationType.value
+                );
+
+                // Show result
+                addResult.textContent = `Result: ${result.a} ${getOpSymbol(result.type)} ${result.b} = ${result.result}`;
+                addResult.style.display = 'block';
+
+                showMessage(addMessage, 'Calculation saved successfully!', false);
+
+                // Reload the list
+                await loadCalculations();
+
+                // Clear form for next calculation
+                operandA.value = '';
+                operandB.value = '';
+            } catch (error) {
+                showMessage(addMessage, error.message, true);
+            } finally {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Calculate & Save';
+            }
+        });
+
+        // ====================================================================
+        // Edit Modal Handlers
+        // ====================================================================
+        function openEditModal(e) {
+            const btn = e.target;
+            editCalcId.value = btn.dataset.id;
+            editOperandA.value = btn.dataset.a;
+            editOperandB.value = btn.dataset.b;
+            editOperationType.value = btn.dataset.type;
+            clearEditErrors();
+            editModal.classList.add('active');
+        }
+
+        cancelEditBtn.addEventListener('click', () => {
+            editModal.classList.remove('active');
+        });
+
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearEditErrors();
+
+            if (!validateForm(editOperandA, editOperandB, editOperationType, editOperandAError, editOperandBError)) {
+                return;
+            }
+
+            saveEditBtn.disabled = true;
+            saveEditBtn.textContent = 'Saving...';
+
+            try {
+                await updateCalculation(
+                    editCalcId.value,
+                    editOperandA.value,
+                    editOperandB.value,
+                    editOperationType.value
+                );
+
+                editModal.classList.remove('active');
+                await loadCalculations();
+            } catch (error) {
+                showMessage(editMessage, error.message, true);
+            } finally {
+                saveEditBtn.disabled = false;
+                saveEditBtn.textContent = 'Save Changes';
+            }
+        });
+
+        // ====================================================================
+        // Delete Modal Handlers
+        // ====================================================================
+        function openDeleteModal(e) {
+            const btn = e.target;
+            deleteCalcId = btn.dataset.id;
+            const a = btn.dataset.a;
+            const b = btn.dataset.b;
+            const type = btn.dataset.type;
+            const result = btn.dataset.result;
+            deleteCalcInfo.textContent = `${a} ${getOpSymbol(type)} ${b} = ${result}`;
+            deleteModal.classList.add('active');
+        }
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.classList.remove('active');
+            deleteCalcId = null;
+        });
+
+        confirmDeleteBtn.addEventListener('click', async () => {
+            if (!deleteCalcId) return;
+
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.textContent = 'Deleting...';
+
+            try {
+                await deleteCalculation(deleteCalcId);
+                deleteModal.classList.remove('active');
+                await loadCalculations();
+            } catch (error) {
+                alert('Failed to delete calculation: ' + error.message);
+            } finally {
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.textContent = 'Delete';
+                deleteCalcId = null;
+            }
+        });
+
+        // Close modals when clicking outside
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.classList.remove('active');
+            }
+        });
+
+        deleteModal.addEventListener('click', (e) => {
+            if (e.target === deleteModal) {
+                deleteModal.classList.remove('active');
+                deleteCalcId = null;
+            }
+        });
+
+        // ====================================================================
+        // Initialize
+        // ====================================================================
+        updateAuthStatus();
+    </script>
+</body>
+
+</html>
