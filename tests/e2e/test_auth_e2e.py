@@ -6,53 +6,13 @@ These tests verify:
 - Negative: Register with short password, login with wrong password
 
 Uses pytest-playwright with a live FastAPI server.
+Server fixtures are defined in conftest.py.
 """
 import re
-import threading
-import time
 from uuid import uuid4
 
 import pytest
-import uvicorn
 from playwright.sync_api import Page, expect
-
-from app.api.main import app
-
-
-class ServerThread(threading.Thread):
-    """Background thread to run the FastAPI server for E2E tests."""
-
-    def __init__(self, host: str = "127.0.0.1", port: int = 8765):
-        super().__init__(daemon=True)
-        self.host = host
-        self.port = port
-        self.server = None
-
-    def run(self):
-        config = uvicorn.Config(app, host=self.host, port=self.port, log_level="warning")
-        self.server = uvicorn.Server(config)
-        self.server.run()
-
-    def stop(self):
-        if self.server:
-            self.server.should_exit = True
-
-
-@pytest.fixture(scope="module")
-def server():
-    """Start the FastAPI server in a background thread for the test module."""
-    server_thread = ServerThread(port=8765)
-    server_thread.start()
-    # Wait for server to start
-    time.sleep(1)
-    yield f"http://{server_thread.host}:{server_thread.port}"
-    server_thread.stop()
-
-
-@pytest.fixture(scope="module")
-def app_url(server):
-    """Provide the app URL for tests."""
-    return server
 
 
 class TestRegistrationE2E:
